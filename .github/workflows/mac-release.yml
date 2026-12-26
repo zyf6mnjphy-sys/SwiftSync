@@ -15,7 +15,7 @@ concurrency:
 jobs:
   release:
     if: github.ref == 'refs/heads/main' && github.repository == 'zyf6mnjphy-sys/SwiftSync'
-    runs-on: xcode-27
+    runs-on: ${{ github.run_attempt == 1 && 'macos-15' || github.run_attempt == 2 && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 40
     permissions:
       contents: write
