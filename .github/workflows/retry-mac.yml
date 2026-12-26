@@ -29,6 +29,7 @@ jobs:
           set -euo pipefail
           [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" == "$REVISION" ]] || exit 0
           jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")"
-          if jq -e '(.jobs | length) == 1 and (.jobs[0] | .conclusion == "cancelled" and (.steps | length) == 0 and (.runner_name // "") == "")' <<< "$jobs" >/dev/null; then
+          if jq -e '[.jobs[] | select(.conclusion != "skipped" and .conclusion != "success")] |
+            length > 0 and all(.[]; .conclusion == "cancelled" and (.steps | length) == 0 and (.runner_name // "") == "")' <<< "$jobs" >/dev/null; then
             gh run rerun "$RUN_ID" --failed
           fi
